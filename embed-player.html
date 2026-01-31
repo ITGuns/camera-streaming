@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Camera Streams - Curimao</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .camera-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .camera-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .camera-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.3);
+        }
+
+        .camera-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .camera-player {
+            width: 100%;
+            height: 300px;
+            background: #000;
+            position: relative;
+        }
+
+        .camera-player video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 1.2em;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .camera-controls {
+            padding: 15px;
+            background: #f5f5f5;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .status.online {
+            background: #4caf50;
+            color: white;
+        }
+
+        .status.offline {
+            background: #f44336;
+            color: white;
+        }
+
+        .info-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .info-panel h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .info-panel p {
+            color: #666;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎥 Live Camera Streams - Curimao, Luzon</h1>
+        
+        <div class="camera-grid">
+            <!-- Camera 1 -->
+            <div class="camera-card">
+                <div class="camera-header">
+                    Camera 1
+                    <span class="status online" id="status1">● LIVE</span>
+                </div>
+                <div class="camera-player" id="player1">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Connecting...
+                    </div>
+                    <video id="video1" autoplay muted playsinline></video>
+                </div>
+                <div class="camera-controls">
+                    <button class="btn btn-primary" onclick="playCamera(1)">▶ Play</button>
+                    <button class="btn btn-secondary" onclick="pauseCamera(1)">⏸ Pause</button>
+                    <button class="btn btn-secondary" onclick="fullscreen(1)">⛶ Fullscreen</button>
+                </div>
+            </div>
+
+            <!-- Camera 2 -->
+            <div class="camera-card">
+                <div class="camera-header">
+                    Camera 2
+                    <span class="status online" id="status2">● LIVE</span>
+                </div>
+                <div class="camera-player" id="player2">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Connecting...
+                    </div>
+                    <video id="video2" autoplay muted playsinline></video>
+                </div>
+                <div class="camera-controls">
+                    <button class="btn btn-primary" onclick="playCamera(2)">▶ Play</button>
+                    <button class="btn btn-secondary" onclick="pauseCamera(2)">⏸ Pause</button>
+                    <button class="btn btn-secondary" onclick="fullscreen(2)">⛶ Fullscreen</button>
+                </div>
+            </div>
+
+            <!-- Camera 3 -->
+            <div class="camera-card">
+                <div class="camera-header">
+                    Camera 3
+                    <span class="status online" id="status3">● LIVE</span>
+                </div>
+                <div class="camera-player" id="player3">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        Connecting...
+                    </div>
+                    <video id="video3" autoplay muted playsinline></video>
+                </div>
+                <div class="camera-controls">
+                    <button class="btn btn-primary" onclick="playCamera(3)">▶ Play</button>
+                    <button class="btn btn-secondary" onclick="pauseCamera(3)">⏸ Pause</button>
+                    <button class="btn btn-secondary" onclick="fullscreen(3)">⛶ Fullscreen</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <h2>📡 Stream Information</h2>
+            <p><strong>Location:</strong> Curimao, Ilocos Norte, Luzon</p>
+            <p><strong>Connection:</strong> Starlink Internet via Cloud P2P</p>
+            <p><strong>Viewing From:</strong> Mindanao</p>
+            <p><strong>Technology:</strong> WebRTC Real-time Streaming</p>
+        </div>
+    </div>
+
+    <script>
+        // IMPORTANT: Replace YOUR_SERVER_IP with your actual cloud server IP
+        const SERVER_URL = 'http://YOUR_SERVER_IP:1984';
+        
+        const cameras = {
+            1: { name: 'camera1', pc: null, video: null },
+            2: { name: 'camera2', pc: null, video: null },
+            3: { name: 'camera3', pc: null, video: null }
+        };
+
+        // Initialize cameras on page load
+        window.addEventListener('load', () => {
+            initCamera(1);
+            initCamera(2);
+            initCamera(3);
+        });
+
+        async function initCamera(num) {
+            const camera = cameras[num];
+            camera.video = document.getElementById(`video${num}`);
+            
+            try {
+                // Create WebRTC connection
+                camera.pc = new RTCPeerConnection({
+                    iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
+                });
+
+                // Handle incoming stream
+                camera.pc.ontrack = (event) => {
+                    camera.video.srcObject = event.streams[0];
+                    hideLoading(num);
+                    updateStatus(num, true);
+                };
+
+                // Handle connection state
+                camera.pc.onconnectionstatechange = () => {
+                    console.log(`Camera ${num} state:`, camera.pc.connectionState);
+                    if (camera.pc.connectionState === 'failed') {
+                        updateStatus(num, false);
+                        showError(num, 'Connection failed');
+                    }
+                };
+
+                // Add transceiver for receiving video
+                camera.pc.addTransceiver('video', { direction: 'recvonly' });
+                camera.pc.addTransceiver('audio', { direction: 'recvonly' });
+
+                // Create and send offer
+                const offer = await camera.pc.createOffer();
+                await camera.pc.setLocalDescription(offer);
+
+                // Send offer to Go2RTC server
+                const response = await fetch(`${SERVER_URL}/api/webrtc?src=${camera.name}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/sdp' },
+                    body: offer.sdp
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const answer = await response.text();
+                await camera.pc.setRemoteDescription({
+                    type: 'answer',
+                    sdp: answer
+                });
+
+            } catch (error) {
+                console.error(`Camera ${num} error:`, error);
+                updateStatus(num, false);
+                showError(num, error.message);
+            }
+        }
+
+        function playCamera(num) {
+            const video = document.getElementById(`video${num}`);
+            video.play();
+        }
+
+        function pauseCamera(num) {
+            const video = document.getElementById(`video${num}`);
+            video.pause();
+        }
+
+        function fullscreen(num) {
+            const video = document.getElementById(`video${num}`);
+            if (video.requestFullscreen) {
+                video.requestFullscreen();
+            } else if (video.webkitRequestFullscreen) {
+                video.webkitRequestFullscreen();
+            }
+        }
+
+        function hideLoading(num) {
+            const player = document.getElementById(`player${num}`);
+            const loading = player.querySelector('.loading');
+            if (loading) loading.style.display = 'none';
+        }
+
+        function showError(num, message) {
+            const player = document.getElementById(`player${num}`);
+            const loading = player.querySelector('.loading');
+            if (loading) {
+                loading.innerHTML = `<div style="color: #f44336;">⚠ ${message}</div>`;
+            }
+        }
+
+        function updateStatus(num, online) {
+            const status = document.getElementById(`status${num}`);
+            if (online) {
+                status.className = 'status online';
+                status.textContent = '● LIVE';
+            } else {
+                status.className = 'status offline';
+                status.textContent = '● OFFLINE';
+            }
+        }
+
+        // Auto-reconnect on error
+        setInterval(() => {
+            Object.keys(cameras).forEach(num => {
+                const camera = cameras[num];
+                if (camera.pc && camera.pc.connectionState === 'failed') {
+                    console.log(`Reconnecting camera ${num}...`);
+                    initCamera(parseInt(num));
+                }
+            });
+        }, 10000); // Check every 10 seconds
+    </script>
+</body>
+</html>

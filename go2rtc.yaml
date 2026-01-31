@@ -1,0 +1,34 @@
+# IMPORTANT: Replace YOUR_NVR_SERIAL with your actual XMeye serial number
+# Replace admin12345 with your actual NVR password if different
+
+streams:
+  # Camera 1
+  camera1:
+    - "rtsp://admin:qwerty1234%40@12e75ef60b48ea7cfvmg.xmeye.net:554/user=admin&password=qwerty1234%40&channel=1&stream=0.sdp"
+  
+  # Camera 2
+  camera2:
+    - "rtsp://admin:qwerty1234%40@12e75ef60b48ea7cfvmg.xmeye.net:554/user=admin&password=qwerty1234%40&channel=2&stream=0.sdp"
+  
+  # Camera 3
+  camera3:
+    - "rtsp://admin:qwerty1234%40@12e75ef60b48ea7cfvmg.xmeye.net:554/user=admin&password=qwerty1234%40&channel=3&stream=0.sdp"
+
+# WebRTC configuration
+webrtc:
+  listen: ":8555"
+  candidates:
+    - ${RAILWAY_PUBLIC_DOMAIN}:8555
+
+# API configuration
+api:
+  listen: ":1984"
+
+# RTSP server
+rtsp:
+  listen: ":8554"
+
+# Logging
+log:
+  level: debug
+  format: text
